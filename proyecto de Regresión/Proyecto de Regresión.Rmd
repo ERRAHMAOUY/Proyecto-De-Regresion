@@ -1,0 +1,171 @@
+---
+title: "Regresión"
+author: "ER-RAHMAOUY BRAHIM"
+output:
+  word_document:
+---
+
+Introducción
+=============
+ La compañía de seguros desea desarrollar un modelo predictivo para estimar los gastos médicos de sus asegurados. Para lograr este objetivo, se dispone de un conjunto de datos llamado "riesgos.csv", que contiene información relevante sobre los asegurados, como la edad, el género, el índice de masa corporal (IMC), el número de hijos, entre otros atributos.
+El análisis y desarrollo de modelos de regresión se llevará a cabo en varios pasos para comprender la estructura del conjunto de datos, identificar posibles problemas, construir modelos adecuados y evaluar su eficiencia.
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+1. Importar el dataset y analizar la estructura
+===============================================
+ Se importará el conjunto de datos y se realizará una exploración inicial para comprender su estructura y los tipos de datos que contiene.
+
+```{r}
+library(readr)
+# Cargar el dataset
+riesgos <- read.csv("C:/Users/usuario/Desktop/Ingeniería y Ciencia de Datos I/datasets/riesgos.csv")
+
+# Visualizar las primeras filas
+head(riesgos)
+# Estructura del dataset
+str(riesgos)
+```
+
+Análisis de la estructura del dataset.
+--------------------------------------
+ Los tipos de datos presentes en el dataset son los siguientes:
+
+- Edad (edad): Variable numérica de tipo entero.
+- Sexo (sexo): Variable categórica de tipo caracter (chr).
+- Índice de masa corporal (BMI) (bmi): Variable numérica de tipo doble (dbl).
+- Número de hijos (hijos): Variable numérica de tipo entero.
+- Fumador (fumador): Variable categórica de tipo caracter (chr).
+- Región (region): Variable categórica de tipo caracter (chr).
+- Gastos médicos (gastos): Variable numérica de tipo doble (dbl).
+
+Problemas potenciales al trabajar con este dataset.
+----------------------------------------------------
+- Datos faltantes: No se menciona si hay datos faltantes en el conjunto de datos.
+- Sesgos, outliers y Distribución de los datos
+
+2. Analiza estadísticamente los atributos.
+==========================================
+ Aquí, utilizamos la función summary() para obtener estadísticas descriptivas de los atributos y detectar posibles problemas como outliers y normalidad utilizando Test de Shapiro-Wilk para normalidad gráficos de caja (boxplot) y histogramas.
+
+```{r}
+# Resumen estadístico de los atributos
+summary(riesgos)
+
+```
+```{r}
+# Test de Shapiro-Wilk para normalidad
+ shapiro.test(riesgos$gastos)
+```
+Interpretación de los resultados.
+---------------------------------
+ En este caso, W = 0.81469, lo que sugiere que los datos no siguen una distribución normal.
+p-value < 2.2e-16: Un p-value muy pequeño (menor que 0.05) indica que hay suficiente evidencia para rechazar la hipótesis nula de que los datos siguen una distribución normal.
+Por lo tanto, los resultados del test de Shapiro-Wilk muestran que la distribución de los gastos médicos no es normal.
+
+
+
+```{r}
+library(ggplot2)
+# Detectar outliers
+boxplot(riesgos$gastos, main="Boxplot de Gastos")
+```
+
+
+3. Dibujar el atributo gastos con un histograma.
+================================================
+```{r}
+# Histograma
+hist(riesgos$gastos, main="Histograma de Gastos")
+```
+
+Conocimiento extrar de la información visualizada.
+--------------------------------------------------
+ La mayoría de los datos se concentran en el rango de 0 a 20,000 en el eje de “riesgos$gastos”.
+La frecuencia disminuye a medida que aumentan los valores de gastos.
+
+
+4. Matriz de correlación.
+=========================
+
+```{r}
+# Matriz de correlación
+cor_matrix <- cor(riesgos[, c("edad", "bmi", "hijos", "gastos")])
+print(cor_matrix)
+
+```
+Resultados.
+------------
+ En resumen, la edad y el BMI parecen estar más relacionados con los gastos médicos, mientras que el número de hijos no muestra una influencia significativa.
+
+
+
+```{r}
+# Scatterplot de gastos y edad
+plot(riesgos$edad, riesgos$gastos, main = "Scatterplot de Gastos y Edad", xlab = "Edad", ylab = "Gastos", col = "blue")
+```
+
+```{r}
+# Scatterplot de gastos y bmi
+plot(riesgos$bmi, riesgos$gastos, main = "Scatterplot de Gastos y bmi", xlab = "bmi", ylab = "Gastos", col = "blue")
+```
+
+5. Visualizar las relaciones entre los atributos plot, pairs.
+=============================================================
+```{r}
+# Scatterplot
+plot(riesgos[, c("edad", "bmi", "hijos", "gastos")], main = "Scatterplot plot")
+```
+
+```{r}
+# Scatterplot de todos los atributos
+pairs(riesgos[, c("edad", "bmi", "hijos", "gastos")], main = "Scatterplot pairs ")
+```
+
+6.  Modelo lineal m1 de regresión entre gastos y edad (es el mejor modela los gastos médicos de los asegurados).
+===================================================================
+```{r}
+# Modelo de regresión lineal
+m1 <- lm(gastos ~ edad, riesgos)
+summary(m1)
+```
+
+7. Modelo m2 usando funciones polinómicas.
+==========================================
+
+
+```{r}
+# Modelo con funciones polinómicas (cuadrático)
+m2 <- lm(gastos ~ edad + I(edad^2), riesgos)
+summary(m2)
+```
+7. Mejorar el modelo usando regresión generalizada. Crea un modelo m3 teniendo en cuenta todas las variables.
+==================================================================
+```{r}
+# Regresión generalizada
+m3 <- glm(gastos ~ ., riesgos, family = gaussian)
+summary(m3)
+```
+ Desde  los resultados de la regresión generalizada tenemos
+--> El aumento de la edad está asociado con mayores gastos.
+--> Los fumadores tienen gastos significativamente más altos.
+--> El índice de masa corporal (BMI) también influye en los gastos.
+
+
+8. Usa anova para vez que modelo de los creados es más interesante.
+===================================================================
+
+```{r}
+# Comparación de modelos
+anova(m1, m2)
+```
+
+
+```{r}
+# Anova para comparar modelos
+anova(m1, m2, m3)
+```
+--> Los resultados muestran que el Modelo 3(M3) es el más interesante para pronosticar gastos médicos, porque tiene en cuenta muchos factores relevantes.
